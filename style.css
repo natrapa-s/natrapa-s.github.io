@@ -1,0 +1,369 @@
+/* Global Design System & Variables */
+:root {
+    /* Professional Data Color Palette */
+    --primary: #2563eb;
+    /* Trustworthy Blue */
+    --primary-hover: #1d4ed8;
+    --secondary: #64748b;
+    /* Slate Gray for secondary text */
+    --background: #f8fafc;
+    /* Very light cool gray background */
+    --surface: #ffffff;
+    /* White cards */
+    --text-main: #0f172a;
+    /* Deep slate for main text */
+    --text-muted: #475569;
+    --border: #e2e8f0;
+
+    --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+    --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+    --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+
+    --radius: 0.75rem;
+    --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
+}
+
+/* Base Styles */
+body {
+    background-color: var(--background);
+    color: var(--text-main);
+    font-family: var(--font-sans);
+    line-height: 1.6;
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+    color: var(--text-main);
+    font-weight: 700;
+    letter-spacing: -0.025em;
+    /* Tighten headings slightly for modern look */
+}
+
+/* Navigation */
+body>header {
+    background-color: rgba(255, 255, 255, 0.8);
+    backdrop-filter: blur(12px);
+    position: sticky;
+    top: 0;
+    z-index: 1000;
+    border-bottom: 1px solid var(--border);
+    padding: 1rem 0;
+}
+
+nav ul li a {
+    color: var(--text-muted);
+    font-weight: 500;
+    transition: color 0.2s;
+}
+
+nav ul li a:hover,
+nav ul li a:focus {
+    color: var(--primary);
+    text-decoration: none;
+}
+
+nav h1 {
+    font-size: 1.25rem;
+    color: var(--text-main);
+}
+
+/* Hero Section Refinements */
+#about {
+    padding: 3rem 0;
+}
+
+.hero-content h2 {
+    font-size: 2.5rem;
+    margin-bottom: 1rem;
+    background: linear-gradient(to right, var(--primary), #4f46e5);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+/* Buttons */
+.btn,
+a[role="button"] {
+    background-color: var(--primary);
+    border: 1px solid var(--primary);
+    color: white;
+    padding: 0.5rem 1.5rem;
+    border-radius: 9999px;
+    /* Pill shape */
+    font-weight: 600;
+    font-size: 0.95rem;
+    transition: all 0.2s ease;
+    text-decoration: none;
+    display: inline-block;
+}
+
+.btn:hover,
+a[role="button"]:hover {
+    background-color: var(--primary-hover);
+    border-color: var(--primary-hover);
+    transform: translateY(-1px);
+    box-shadow: var(--shadow-md);
+}
+
+/* Skills Section */
+.skills-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-top: 1rem;
+}
+
+.skill-tag {
+    background-color: var(--surface);
+    border: 1px solid var(--border);
+    padding: 0.35rem 0.85rem;
+    border-radius: 6px;
+    font-size: 0.9rem;
+    color: var(--text-muted);
+    font-weight: 500;
+    display: inline-flex;
+    align-items: center;
+    box-shadow: var(--shadow-sm);
+}
+
+.skill-tag strong {
+    color: var(--primary);
+    margin-right: 0.25rem;
+}
+
+/* Projects Grid */
+.projects-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+    gap: 2rem;
+    margin-top: 2rem;
+}
+
+.project-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1.5rem;
+    transition: transform 0.2s, box-shadow 0.2s;
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+}
+
+.project-card:hover {
+    transform: translateY(-4px);
+    box-shadow: var(--shadow-lg);
+    border-color: var(--primary);
+}
+
+.project-card figure {
+    margin: -1.5rem -1.5rem 1.5rem -1.5rem;
+    border-bottom: 1px solid var(--border);
+    overflow: hidden;
+    border-radius: var(--radius) var(--radius) 0 0;
+}
+
+.project-card img {
+    width: 100%;
+    height: 200px;
+    object-fit: cover;
+    transition: transform 0.3s;
+}
+
+.project-card:hover img {
+    transform: scale(1.05);
+}
+
+.project-card h3 {
+    font-size: 1.25rem;
+    margin-bottom: 0.75rem;
+    color: var(--text-main);
+}
+
+.project-meta {
+    margin-bottom: 1rem;
+    font-size: 0.85rem;
+    color: var(--text-muted);
+}
+
+.tech-stack mark {
+    background-color: #eff6ff;
+    color: var(--primary);
+    padding: 0.1rem 0.4rem;
+    border-radius: 4px;
+    font-size: 0.8rem;
+    margin-right: 0.25rem;
+    display: inline-block;
+    margin-bottom: 0.25rem;
+}
+
+.project-card hr {
+    margin: auto 0 1rem 0;
+    /* Push button to bottom */
+    border-color: var(--border);
+    opacity: 0.5;
+}
+
+.project-card p {
+    font-size: 0.95rem;
+    color: var(--text-muted);
+    margin-bottom: 1.5rem;
+}
+
+
+/* Old classes helpers (legacy support during migration) */
+.caption,
+.figure-caption-center {
+    font-size: 0.8rem;
+    color: var(--secondary);
+    text-align: center;
+    padding: 0.5rem;
+    background: #f8fafc;
+}
+
+/* Footer */
+footer {
+    text-align: center;
+    padding: 3rem 0;
+    color: var(--secondary);
+    font-size: 0.9rem;
+    border-top: 1px solid var(--border);
+    margin-top: 4rem;
+}
+
+/* --- ส่วนที่แก้ไข --- */
+
+details>summary {
+    /* 1. บังคับให้เป็นสีฟ้าทันที (!important เพื่อชนะ Pico CSS) */
+    color: var(--primary) !important;
+
+    /* 2. ใส่พื้นหลังฟ้าอ่อนๆ ให้ดูเป็นปุ่มที่กดได้ (ถ้าชอบคลีนๆ ลบบรรทัดนี้ออกได้) */
+    background-color: #eff6ff;
+    border: 1px solid rgba(37, 99, 235, 0.2);
+    /* เพิ่มขอบสีฟ้าจางๆ */
+
+    /* จัดระเบียบอื่นๆ */
+    cursor: pointer;
+    padding: 0.75rem 1rem;
+    border-radius: var(--radius);
+    font-weight: 600;
+    transition: all 0.2s ease;
+    list-style: none;
+    margin-bottom: 0.5rem;
+    /* เว้นระยะห่างจากอันล่างหน่อย */
+}
+
+/* ลบสามเหลี่ยมเดิมออก (จะได้ดูสะอาดตา) */
+details>summary::-webkit-details-marker {
+    display: none;
+}
+
+/* ตอนเอาเมาส์ไปชี้ (Hover) - ให้เข้มขึ้นนิดนึงเพื่อให้รู้ว่ากำลังชี้ */
+details>summary:hover {
+    background-color: #dbeafe;
+    /* สีพื้นหลังเข้มขึ้นนิดนึง */
+    color: var(--primary-hover) !important;
+    /* สีตัวหนังสือเข้มขึ้นตาม */
+    transform: translateY(-1px);
+    /* ขยับขึ้นนิดๆ ให้ดูมีมิติ */
+}
+
+/* ตอนกดเปิดออกมาแล้ว (Open) */
+details[open]>summary {
+    border-bottom-left-radius: 0;
+    border-bottom-right-radius: 0;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 0;
+    /* ติดกับเนื้อหาข้างใน */
+    background-color: var(--primary);
+    /* (ทางเลือก) อยากให้ตอนเปิดแล้วหัวเป็นสีทึบไหม? ถ้าไม่ชอบให้ลบบรรทัดนี้ */
+    color: white !important;
+    /* ถ้าเปิดพื้นหลังทึบ ตัวหนังสือต้องสีขาว */
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(-5px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+footer a {
+    color: var(--primary);
+    text-decoration: none;
+}
+
+@media (max-width: 768px) {
+    .projects-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* Contact Section Highlight */
+.contact-card {
+    background: linear-gradient(135deg, var(--primary) 0%, #1e40af 100%);
+    color: white;
+    padding: 4rem 2rem;
+    border-radius: var(--radius);
+    text-align: center;
+    box-shadow: var(--shadow-lg);
+}
+
+.contact-card h2 {
+    color: white;
+    font-size: 2.25rem;
+    margin-bottom: 1rem;
+}
+
+.contact-card p {
+    color: rgba(255, 255, 255, 0.9);
+    font-size: 1.1rem;
+    max-width: 600px;
+    margin: 0 auto 2.5rem auto;
+}
+
+.contact-links {
+    display: flex;
+    justify-content: center;
+    gap: 1.5rem;
+    flex-wrap: wrap;
+    align-items: center;
+}
+
+.btn-contact {
+    background-color: white;
+    color: var(--primary);
+    padding: 0.75rem 1.5rem;
+    border-radius: 9999px;
+    font-weight: 600;
+    text-decoration: none;
+    transition: all 0.2s ease;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.btn-contact:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+    background-color: #f8fafc;
+    color: var(--primary-hover);
+}
+
+.contact-item {
+    color: white;
+    font-weight: 500;
+    font-size: 1.1rem;
+    padding: 0.75rem 1rem;
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 9999px;
+}

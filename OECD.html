@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OECD Project - Natrapa</title>
+    <link rel="stylesheet" href="style.css"> 
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@picocss/pico@1/css/pico.min.css">
+    <style>
+    /* 1. จัดการส่วน Header (My Data Portfolio) */
+    body > header {
+        padding-top: 1rem;     /* ขอบบน */
+        padding-bottom: 0px;   /* ขอบล่าง (แก้ให้เป็น 0 เพื่อดึงข้างล่างขึ้นมา) */
+        margin-bottom: 0px;    /* ลบระยะห่างระหว่างกล่อง */
+    }
+
+    nav h1 {
+        margin: 0; /* ลบระยะห่างรอบตัวหนังสือ My Data Portfolio */
+    }
+
+    /* 2. จัดการส่วน Main (เนื้อหา Natrapa...) */
+    main.container {
+        padding-top: 1rem; /* ขอบบนของ Main (แก้เลขนี้ถ้ายากให้ชิดกว่านี้อีก เช่น 0.5rem) */
+    }
+
+    /* 3. (แถม) ดึงหัวข้อชื่อ Natrapa ขึ้นไปอีกนิด */
+    #about h1 {
+        margin-top: 0; 
+    }
+</style>
+</head>
+<body>
+
+<header>
+    <nav class="container">
+        <ul>
+            <li><a href="index.html"><strong>&larr; Back to Home</strong></a></li>
+        </ul>
+    </nav>
+</header>
+
+<main class="container">
+<article>
+
+<header>
+    <h1>Global Oil Production Analysis (OECD)</h1>
+</header>
+<h3>Dashboard (Overview)</h3>
+<p>
+A comprehensive visualization displaying production metrics for major oil suppliers.
+</p>
+
+<div class="grid">
+    <figure style="text-align: center;">
+        <img src="OECD/overview_oil.png" alt="Dashboard(Overview)">
+        <figcaption>Dashboard (Overview)</figcaption>
+    </figure>
+
+    <figure style="text-align: center;">
+        <img src="OECD/overview_oil2.png" alt="Dashboard(Selected Country)">
+        <figcaption>Dashboard (Selected Country)</figcaption>
+    </figure>
+</div>
+
+<h3>Key Insights</h3>
+
+<figure>
+    <img src="OECD/top5.png" alt="Top 5 highest production">
+    <figcaption class="caption">Top 5 highest oil production</figcaption>
+</figure>
+
+<figure>
+    <img src="OECD/top5volatile.png" alt="Top5 volatile">
+    <figcaption class="caption">Top 5 highest volatile oil production</figcaption>
+</figure>
+
+<h3>Technical Skills</h3>
+
+<p>
+I developed a Python function for <strong>Trend Forecasting</strong> that dynamically filters data by country,
+reshapes it for the model, and visualizes the results.
+</p>
+
+<details class="code-accordion">
+<summary class="accordion-header"><span>LinearRegression</span></summary>
+<div class="code-content">
+<pre><code class="language-python">
+import pandas as pd
+import numpy as np
+import matplotlib.pyplot as plt
+import seaborn as sns
+from datetime import timedelta
+from sklearn.linear_model import LinearRegression
+
+def simple_forecast(df,locations):
+    data = df[df["location"] == locations].copy()
+
+    if locations not in df["location"].unique():
+        print("No this country in db")
+        return
+    
+    X = data["time"].values.reshape(-1,1)#horizontal to vertical
+    y = data["value"].values
+
+    model = LinearRegression()
+    model.fit(X,y)
+
+    last_year = int(data["time"].max())
+    next_year = last_year + 1
+    prediction = model.predict([[next_year]])[0]#attract val from array
+
+    plt.figure(figsize=(10,5))
+    future_year = np.arange(data["time"].min(),next_year+1).reshape(-1,1)
+    trend_line = model.predict(future_year)
+
+    plt.scatter(X,y,color="blue",alpha=0.6,label="Actual Data")
+    plt.plot(future_year,trend_line,color="red", linestyle="--", label="Trend Line")
+    plt.scatter([next_year], [prediction], color="green", s=150, marker="*", label=f"Forecast {next_year}")
+
+    plt.title(f"Oil Production Forecast (Linear): {locations}", fontsize=14, fontweight="bold")
+    plt.xlabel("Year")
+    plt.ylabel("Production (KTOE)")
+    plt.legend()
+    plt.grid(True, alpha=0.3)
+    plt.show()
+
+    print(f"result of forecasting country {locations}:")
+    print(f"last year ({last_year}): {y[-1]:,.2f} KTOE")
+    print(f"forecasting next year({next_year}): {prediction:,.2f} KTOE")
+
+</code></pre>
+</div>
+</details>
+
+<p>
+Advanced Forecasting Engine (Auto-ARIMA) To capture complex patterns and volatility,
+I developed an <strong>Automated ARIMA Pipeline</strong>.
+Instead of using fixed parameters, the algorithm iterates through multiple
+hyperparameter combinations (p,d,q) for each country.
+It validates the models against the last 5 years of data and automatically
+selects the one with the <strong>lowest Error (MAPE)</strong>
+to generate the final 5-year forecast.
+</p>
+
+<details class="code-accordion">
+<summary class="accordion-header"><span>ARIMA</span></summary>
+<div class="code-content">
+<pre><code class="language-python">
+import pandas as pd
+import numpy as np
+import matplotlib.pyplot as plt
+import seaborn as sns
+from datetime import timedelta
+from statsmodels.tsa.arima.model import ARIMA
+from sklearn.metrics import mean_squared_error
+from sklearn.linear_model import LinearRegression
+import warnings
+
+#close warning
+warnings.filterwarnings("ignore")
+def forecasting_none_linear(df, target_country):
+    
+    if target_country not in df["location"].unique():
+        print(f"No data for {target_country}")
+        return
+
+    #prepare data
+    df_target = df[df["location"] == target_country].copy()
+    df_target["year_date"] = pd.to_datetime(df_target["time"], format="%Y")
+    df_target = df_target.set_index("year_date")
+    
+    series = df_target["value"].asfreq("YS").fillna(method="ffill")
+    
+    #split for train and test
+    train = series[:-5]
+    test = series[-5:]
+    
+    print(f"Searching for Lowest MAPE for {target_country}")
+    
+    candidate_orders = [
+        (2,1,2), (1,1,1), (2,1,0), (0,1,1), (1,1,0), (0,1,0), (1,0,0)
+    ]
+    
+    best_mape = float("inf")
+    best_order = None
+    best_forecast_values = None
+    best_conf_int = None
+    
+    #loop to find the best forecast
+    for param in candidate_orders:
+        try:
+            #train model on history
+            temp_model = ARIMA(train, order=param, enforce_stationarity=False)
+            results = temp_model.fit()
+            
+            #forecast in next 5 years
+            forecast_res = results.get_forecast(steps=5)
+            pred_vals = forecast_res.predicted_mean
+            
+            abs_err = np.abs(pred_vals - test)
+            abs_val = np.abs(test)
+            
+            mape_val = np.mean(abs_err / abs_val.replace(0, 1e-6)) * 100
+            
+            if mape_val < best_mape:
+                best_mape = mape_val
+                best_order = param
+                best_forecast_values = pred_vals
+                best_conf_int = forecast_res.conf_int()
+                
+        except Exception as e:
+            continue
+            
+    print(f"the best ARIMA {best_order} with MAPE={best_mape:.2f}%")
+
+    plt.figure(figsize=(12, 6))
+    plt.plot(train.index, train, label="Training Data", color="black")
+    plt.plot(test.index, test, label="Actual Data (Test)", color="green", marker="o")
+    plt.plot(test.index, best_forecast_values, label=f"Winner {best_order} Forecast", color="red", linestyle="--", marker="x")
+    
+    if best_conf_int is not None:
+        plt.fill_between(test.index, best_conf_int.iloc[:, 0], best_conf_int.iloc[:, 1], color="pink", alpha=0.3)
+        
+    plt.title(f"Best Model Validation for {target_country} (Optimized for Error)", fontsize=14)
+    plt.ylabel("Oil Production")
+    plt.legend()
+    plt.grid(True, alpha=0.3)
+    plt.show()
+
+    #future forecast
+    final_model = ARIMA(series, order=best_order, enforce_stationarity=False) 
+    final_model_fit = final_model.fit()
+
+    future_forecast = final_model_fit.get_forecast(steps=5)
+    future_values = future_forecast.predicted_mean
+    future_conf = future_forecast.conf_int()
+
+    print(f"Future Forecast (2018-2022) using {best_order}")
+    print(future_values)
+
+    plt.figure(figsize=(10, 5))
+    plt.plot(series.index[-10:], series[-10:], label="History (Last 10 Years)", color="black")
+    plt.plot(future_values.index, future_values, label=f"Future Forecast {best_order}", color="blue", marker="o", linestyle="--")
+    plt.fill_between(future_values.index, future_conf.iloc[:, 0], future_conf.iloc[:, 1], color="lightblue", alpha=0.3)
+    plt.title(f"Future Prediction: {target_country}")
+    plt.legend()
+    plt.grid(True, alpha=0.3)
+    plt.show()
+
+def generate_forecast_csv(df):
+    all_results = []
+    countries = df["location"].unique()
+    for i, country in enumerate(countries):
+        try:
+            if i % 10 == 0:
+                print(f"Processing... {i}/{len(countries)}")
+
+            df_target = df[df["location"] == country].copy()
+            if len(df_target) < 10: continue #skip for low data
+
+            df_target["year_date"] = pd.to_datetime(df_target["time"], format="%Y")
+            df_target = df_target.set_index("year_date")
+            series = df_target["value"].asfreq("YS").fillna(method="ffill")
+            last_year_actual = series.index[-1].year 
+
+            #model selection
+            train = series[:-5]
+            test = series[-5:]
+        
+            candidate_orders = [(2,1,2), (1,1,1), (2,1,0), (0,1,1), (1,1,0), (0,1,0)]
+            
+            best_mape = float("inf")
+            best_order = (2, 1, 2) #set default
+            
+            for param in candidate_orders:
+                try:
+                    #train
+                    temp_model = ARIMA(train, order=param, enforce_stationarity=False)
+                    results = temp_model.fit()
+                    
+                    #predict correlate with test
+                    forecast_res = results.get_forecast(steps=5)
+                    pred_vals = forecast_res.predicted_mean
+                    
+                    #mape
+                    abs_err = np.abs(pred_vals - test)
+                    abs_val = np.abs(test)
+                    #replace 0 with small number to avoid div by zero
+                    current_mape = np.mean(abs_err / abs_val.replace(0, 1e-6)) * 100
+                
+                    if current_mape < best_mape:
+                        best_mape = current_mape
+                        best_order = param
+                except:
+                    continue
+            
+            #forecast 
+            try:
+                final_model = ARIMA(series, order=best_order, enforce_stationarity=False)
+                final_model_fit = final_model.fit()
+                
+                #forecast in next 5 year 
+                steps = 5
+                forecast_result = final_model_fit.get_forecast(steps=steps)
+                forecast_values = forecast_result.predicted_mean.values 
+                conf_int = forecast_result.conf_int().values
+            except:
+                continue
+
+            #save in the list
+            #history
+            for date_idx, value in series.items():
+                all_results.append({
+                    "location": country,
+                    "year": date_idx.year,
+                    "value": value,
+                    "type": "History",
+                    "lower_bound": value,
+                    "upper_bound": value
+                })
+
+            #forecast
+            for k in range(steps):
+                next_year = int(last_year_actual + 1 + k)
+                pred_val = forecast_values[k]
+                lower = conf_int[k][0]
+                upper = conf_int[k][1]
+
+                all_results.append({
+                    "location": country,
+                    "year": next_year,
+                    "value": max(pred_val, 0),
+                    "type": "Forecast",
+                    "lower_bound": max(lower, 0),
+                    "upper_bound": max(upper, 0)
+                })
+
+        except Exception as e:
+            print(f"Error on {country}: {e}")
+            continue
+
+    df_final = pd.DataFrame(all_results)
+    print("CSV have maked with lowest mape already")
+    return df_final
+        
+</code></pre>
+</div>
+</details>
+
+</article>
+</main>
+
+<footer class="container">
+    <small>&copy; 2026 Natrapa Srivicha.</small>
+</footer>
+
+</body>
+</html>

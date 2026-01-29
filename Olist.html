@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Olist Project - Natrapa</title>
+    <link rel="stylesheet" href="style.css"> 
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@picocss/pico@1/css/pico.min.css">
+     <style>
+    /* 1. จัดการส่วน Header (My Data Portfolio) */
+    body > header {
+        padding-top: 1rem;     /* ขอบบน */
+        padding-bottom: 0px;   /* ขอบล่าง (แก้ให้เป็น 0 เพื่อดึงข้างล่างขึ้นมา) */
+        margin-bottom: 0px;    /* ลบระยะห่างระหว่างกล่อง */
+    }
+
+    nav h1 {
+        margin: 0; /* ลบระยะห่างรอบตัวหนังสือ My Data Portfolio */
+    }
+
+    /* 2. จัดการส่วน Main (เนื้อหา Natrapa...) */
+    main.container {
+        padding-top: 1rem; /* ขอบบนของ Main (แก้เลขนี้ถ้ายากให้ชิดกว่านี้อีก เช่น 0.5rem) */
+    }
+
+    /* 3. (แถม) ดึงหัวข้อชื่อ Natrapa ขึ้นไปอีกนิด */
+    #about h1 {
+        margin-top: 0; 
+    }
+</style>
+</head>
+<body>
+
+<header>
+    <nav class="container">
+        <ul>
+            <li><a href="index.html"><strong>&larr; Back to Home</strong></a></li>
+        </ul>
+    </nav>
+</header>
+
+<main class="container">
+<article>
+
+<header>
+    <h1>Olist Freight Cost & Efficiency Analysis</h1>
+  </header>
+<h3>Dashboard (Overview)</h3>
+<p>
+Problem Identification & Outlier Analysis
+</p>
+<img src="Olist/Overview.png" alt="Dashboard Overview">
+<p class="caption">Boxplot analysis highlighting extreme freight cost outliers.</p>
+    
+
+
+<h3>Key Insights</h3>
+
+<figure>
+    <img src="Olist/distance_tiering.png" alt="distance_tiering">
+    <figcaption class="figure-caption-center">Distance Tiering Analysis</figcaption>
+</figure>
+<figure>
+    <img src="Olist/add-on.png" alt="distance_tiering">
+    <figcaption class="figure-caption-center">Recommendation "Add-on" Strategy Analysis</figcaption>
+</figure>
+<figure>
+    <img src="Olist/confirm.png" alt="distance_tiering">
+    <figcaption class="figure-caption-center">Validation of Freight Cost Ratio across Distance Tiers</figcaption>
+</figure>
+<h2>Technical Skills</h2>
+<h3>Example Python code</h3>
+<p>
+I utilized <strong>sqlite3</strong> to join multiple relational tables and executed SQL queries to prepare the final dataset for analysis.
+
+<details class="code-accordion">
+<summary class="accordion-header"><span>sqlite3</span></summary>
+<div class="code-content">
+<pre><code class="language-python">
+conn = sqlite3.connect("brazilian_ecommerce.db")
+for name, df in dataframes.items():
+    df.to_sql(name, conn, if_exists='replace', index=False)
+query = """
+SELECT 
+    o.order_id,
+    c.customer_id,
+    c.customer_zip_code_prefix,
+    oi.order_item_id,
+    oi.product_id,      
+    oi.price,
+    oi.freight_value,
+    s.seller_id,
+    s.seller_zip_code_prefix,
+    p.product_category_name,
+    p.product_weight_g,
+    p.product_length_cm,
+    p.product_height_cm,
+    p.product_width_cm
+FROM orders o
+LEFT JOIN customers c ON o.customer_id = c.customer_id
+LEFT JOIN order_items oi ON o.order_id = oi.order_id
+LEFT JOIN sellers s ON oi.seller_id = s.seller_id
+LEFT JOIN products p ON oi.product_id = p.product_id
+"""
+
+df_freight = pd.read_sql_query(query, conn)
+
+df_freight["volume_cm3"] = (
+    df_freight["product_length_cm"] * df_freight["product_height_cm"] * df_freight["product_width_cm"]
+)
+geo_agg = (geolocation.groupby("geolocation_zip_code_prefix",as_index=False)
+           .agg({"geolocation_lat":"mean",
+                 "geolocation_lng":"mean"}))
+geo_agg.to_sql("geo_agg", conn, index=False, if_exists='replace')
+geo_agg["geolocation_zip_code_prefix"].is_unique
+df_freight["customer_zip_code_prefix"].dtype
+geo_agg["geolocation_zip_code_prefix"].dtype
+#Join customers
+df_freight = df_freight.merge(
+    geo_agg,left_on="customer_zip_code_prefix",
+    right_on="geolocation_zip_code_prefix",
+    how="left"
+).rename(columns={
+    "geolocation_lat": "customer_lat",
+    "geolocation_lng": "customer_lng"
+}).drop(columns=["geolocation_zip_code_prefix"])
+#Join sellers
+df_freight = df_freight.merge(
+    geo_agg,left_on="seller_zip_code_prefix",
+    right_on="geolocation_zip_code_prefix",
+    how="left"
+).rename(columns={
+    "geolocation_lat": "seller_lat",
+    "geolocation_lng": "seller_lng"
+}).drop(columns=["geolocation_zip_code_prefix"])
+
+</code></pre>
+</div>
+</details>
+<p>
+I implemented a <strong>Haversine</strong> to calculated distances and used the results to created distance tiering analysis.
+</p>
+
+<details class="code-accordion">
+<summary class="accordion-header"><span>Haversine</span></summary>
+<div class="code-content">
+<pre><code class="language-python">
+import numpy as np
+def haversine(lat1,lon1,lat2,lon2):
+    R=6371
+    lat1, lon1, lat2, lon2 = map(
+        np.radians, [lat1, lon1, lat2, lon2]
+    )
+
+    dlat = lat2 - lat1
+    dlon = lon2 - lon1
+
+    a = np.sin(dlat/2)**2 + np.cos(lat1) * np.cos(lat2) * np.sin(dlon/2)**2
+    c = 2 * np.arcsin(np.sqrt(a))
+
+    return R * c
+
+df_freight["distance"] = haversine(
+    df_freight["seller_lat"],
+    df_freight["seller_lng"],
+    df_freight["customer_lat"],
+    df_freight["customer_lng"]
+)
+
+df_freight[["seller_lat","seller_lng","customer_lat","customer_lng","distance"]].head()
+</code></pre>
+</div>
+</details>
+</article>
+</main>
+
+<footer class="container">
+    <small>&copy; 2026 Natrapa Srivicha.</small>
+</footer>
+
+</body>
+</html>

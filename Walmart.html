@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Walmart Project - Natrapa</title>
+    <link rel="stylesheet" href="style.css"> 
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@picocss/pico@1/css/pico.min.css">
+     <style>
+    /* 1. จัดการส่วน Header (My Data Portfolio) */
+    body > header {
+        padding-top: 1rem;     /* ขอบบน */
+        padding-bottom: 0px;   /* ขอบล่าง (แก้ให้เป็น 0 เพื่อดึงข้างล่างขึ้นมา) */
+        margin-bottom: 0px;    /* ลบระยะห่างระหว่างกล่อง */
+    }
+
+    nav h1 {
+        margin: 0; /* ลบระยะห่างรอบตัวหนังสือ My Data Portfolio */
+    }
+
+    /* 2. จัดการส่วน Main (เนื้อหา Natrapa...) */
+    main.container {
+        padding-top: 1rem; /* ขอบบนของ Main (แก้เลขนี้ถ้ายากให้ชิดกว่านี้อีก เช่น 0.5rem) */
+    }
+
+    /* 3. (แถม) ดึงหัวข้อชื่อ Natrapa ขึ้นไปอีกนิด */
+    #about h1 {
+        margin-top: 0; 
+    }
+</style>
+</head>
+<body>
+
+<header>
+    <nav class="container">
+        <ul>
+            <li><a href="index.html"><strong>&larr; Back to Home</strong></a></li>
+        </ul>
+    </nav>
+</header>
+
+<main class="container">
+<article>
+
+<header>
+    <h1>Walmart Sales Analysis</h1>
+</header>
+<h3>Dashboard (Overview)</h3>
+<p>
+Displays <strong>key performance indicators</strong> including actual sales, predicted sales, and forecast accuracy(%).
+</p>
+
+<div class="dashboard-layout">
+    <div class="dashboard-main">
+        <img src="Walmart/overview.png" alt="Dashboard Overview">
+        <p class="caption">Dashboard (Overview)</p>
+    </div>
+    <div class="dashboard-side">
+        <div>
+            <img src="Walmart/none-holiday.png" alt="Sales None-Holiday">
+            <p class="caption">Sales (None-Holiday)</p>
+        </div>
+
+        <div>
+            <img src="Walmart/holiday.png" alt="Sales Holiday">
+            <p class="caption">Sales (Holiday)</p>
+        </div>
+    </div>
+
+</div>
+
+
+<h3>Key Insights</h3>
+
+<figure>
+    <img src="Walmart/factors.png" alt="factors analysis">
+    <figcaption class="figure-caption-center">Factors Analysis</figcaption>
+</figure>
+
+<h2>Technical Skills</h2>
+<h3>Example Python code</h3>
+<p>
+I implemented a <strong>Random Forest Regressor</strong> to predict weekly sales and capture seasonal trends. Finally, I <strong>extracted Feature Importance</strong> to quantify which factors have the highest impact on revenue.
+</p>
+
+<details class="code-accordion">
+<summary class="accordion-header"><span>RandomForestRegressor</span></summary>
+<div class="code-content">
+<pre><code class="language-python">
+from sklearn.ensemble import RandomForestRegressor
+from sklearn.metrics import mean_absolute_error,mean_squared_error
+df = df.sort_values(by=["store","date"])
+print("Create a Lag and Moving Avg feature")
+#Lag1 sales of last week(short momentum)
+df["sales_lag1"] = df.groupby("store")["weekly_sales"].shift(1)
+#moving avg4 sales of latest 4 weeks(trend of this month)
+df["sales_avg4weeks"] = df.groupby("store")["weekly_sales"].shift(1).rolling(window=4).mean()
+#lag52 sales of this week in last year(seasonality yearly)
+df["sales_lag52"] = df.groupby("store")["weekly_sales"].shift(52)
+df_model = df.dropna()
+
+print(f"Original data rows:{len(df)}")
+print(f"Rows after Feature Engineering:{len(df_model)}")
+
+#train model
+features = [
+    "store",
+    "sales_lag1","sales_avg4weeks","sales_lag52",#major
+    "temperature","fuel_price","cpi","unemployment",#external factor
+    "holiday_flag","week","month"#time
+]
+target = "weekly_sales"
+
+x = df_model[features]
+y = df_model[target]
+
+#split Train and Test(80/20)
+X_train,X_test = X.iloc[:split_point],X.iloc[split_point:]
+y_train,y_test = y.iloc[:split_point],y.iloc[split_point:]
+
+print(f"Train: {len(X_train)} rows")
+rf_model = RandomForestRegressor(n_estimators=100,random_state=42,n_jobs=-1)
+rf_model.fit(X_train,y_train)
+
+#evaluation
+predictions = rf_model.predict(X_test)
+
+#error
+mae = mean_absolute_error(y_test,predictions)
+mape = np.mean(np.abs((y_test-predictions)/y_test))*100
+
+print(f"result(Model Performance): ")
+print(f"Mean Absolute Error (MAE): ${mae:,.2f}")
+print(f"Mean Absolute Percentage Error (MAPE): {mape:.2f}%")
+
+#fearture importance
+feature_importance = pd.DataFrame({
+    "Feature" : features,
+    "Importance" : rf_model.feature_importances_
+}).sort_values(by="Importance",ascending=False)
+
+plt.figure(figsize=(12,6))
+sns.barplot(data=feature_importance,x="Importance",y="Feature")
+plt.title("Final Verdict: What drives Weekly Sales?",fontsize=16)
+plt.xlabel("Importance Score")
+plt.ylabel("Factors")
+plt.grid(axis="x",alpha=0.3)
+plt.show()
+
+print("factor impact with sales")
+print(feature_importance)
+
+</code></pre>
+</div>
+</details>
+</article>
+</main>
+
+<footer class="container">
+    <small>&copy; 2026 Natrapa Srivicha.</small>
+</footer>
+
+</body>
+</html>

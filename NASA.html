@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NASA Project - Natrapa</title>
+    <link rel="stylesheet" href="style.css"> 
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@picocss/pico@1/css/pico.min.css">
+     <style>
+    /* 1. จัดการส่วน Header (My Data Portfolio) */
+    body > header {
+        padding-top: 1rem;     /* ขอบบน */
+        padding-bottom: 0px;   /* ขอบล่าง (แก้ให้เป็น 0 เพื่อดึงข้างล่างขึ้นมา) */
+        margin-bottom: 0px;    /* ลบระยะห่างระหว่างกล่อง */
+    }
+
+    nav h1 {
+        margin: 0; /* ลบระยะห่างรอบตัวหนังสือ My Data Portfolio */
+    }
+
+    /* 2. จัดการส่วน Main (เนื้อหา Natrapa...) */
+    main.container {
+        padding-top: 1rem; /* ขอบบนของ Main (แก้เลขนี้ถ้ายากให้ชิดกว่านี้อีก เช่น 0.5rem) */
+    }
+
+    /* 3. (แถม) ดึงหัวข้อชื่อ Natrapa ขึ้นไปอีกนิด */
+    #about h1 {
+        margin-top: 0; 
+    }
+</style>
+</head>
+<body>
+
+<header>
+    <nav class="container">
+        <ul>
+            <li>
+                <a href="index.html"><strong>&larr; Back to Home</strong></a>
+            </li>
+        </ul>
+    </nav>
+</header>
+
+<main class="container">
+<article>
+
+<header>
+    <h1>NASA Turbofan Engines Predictive Maintenance</h1>
+    <p>
+        <strong>Problem:</strong>
+        The NASA Turbofan engines operate perfectly initially, <strong>they gradually degrade over time due to wear and tear.</strong>
+        Therefore, predicting the RUL is crucial to <strong>minimize maintenance costs and prevent severe failures</strong>.
+    </p>
+
+    <p>
+        <strong>What I do:</strong>
+        I <strong>trained and tested a RandomForestRegressor model</strong> to predict the RUL of NASA engines.
+        I also optimized the model to achieve <strong>the best RMSE and R2 Score (which indicate the accuracy of the model)</strong>.
+    </p>
+</header>
+
+<!-- Dataset Navigation (เหมือนในรูปเป๊ะ) -->
+<nav class="dataset-tabs">
+    <a href="fd001.html" class="tab-link">FD001 Dataset</a>
+    <a href="fd004.html" class="tab-link">FD004 Dataset</a>
+</nav>
+
+</article>
+</main>
+
+<footer class="container">
+    <small>&copy; 2026 Natrapa Srivicha.</small>
+</footer>
+
+</body>
+</html>

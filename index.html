@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Natrapa Srivicha | Data Analyst Portfolio</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@picocss/pico@1/css/pico.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <header>
+        <nav class="container">
+            <ul>
+                <li>
+                    <h1>Natrapa Srivicha</h1>
+                </li>
+            </ul>
+            <ul>
+                <li><a href="#about">About</a></li>
+                <li><a href="#skills">Skills</a></li>
+                <li><a href="#projects">Projects</a></li>
+                <li><a href="#contact" role="button">Contact</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <main class="container">
+
+        <!-- Hero / About Section -->
+        <section id="about">
+            <div class="hero-content">
+                <h2>Data Analyst/ Data Scientist</h2>
+                <p>Hello! I'm <strong>Natrapa</strong>, a Third-year Computer Science student actively seeking
+                    opportunities in Data Analytics or Data Science. Passionate about leveraging technical skills to
+                    transform raw data into actionable insights to maximize business growth and minimize risks.</p>
+
+                </p>
+                <div style="margin-top: 1.5rem;">
+                    <a href="#projects" role="button">View Projects</a>
+                    <a href="Natrapa Srivicha_Resume.pdf" role="button" class="secondary"
+                        style="background:transparent; color:var(--text-muted); border:1px solid var(--border); margin-left: 0.5rem">Download
+                        Resume</a>
+                </div>
+            </div>
+
+            <hr style="margin: 3rem 0; opacity: 0.3;">
+
+            <!-- Education Mini-Section -->
+            <div class="education">
+                <h4 style="color:var(--secondary)">Education</h4>
+                <p><strong>Khon Kaen University</strong> • B.Sc. Computer Science • GPAX: 3.61</p>
+            </div>
+        </section>
+
+        <!-- Skills Section -->
+        <section id="skills">
+            <h3>Technical Skills</h3>
+            <div class="skills-grid">
+                <div class="skill-tag"><strong>Python:</strong> Pandas, NumPy, Scikit-Learn, Statsmodels</div>
+                <div class="skill-tag"><strong>Data visualization:</strong> Power BI, Seaborn, Matplotlib</div>
+                <div class="skill-tag"><strong>Database:</strong> SQL (SQLite), Complex Joins</div>
+                <div class="skill-tag"><strong>ML:</strong> Linear Regression, Random Forest, ARIMA, LSTM</div>
+                <div class="skill-tag"><strong>Tools:</strong> Visual Studio Code, Jupyter, Google Colab, Eclipse, Excel, Git, Github</div>
+            </div>
+        </section>
+
+        <!-- Projects Section -->
+        <section id="projects" style="margin-top: 4rem;">
+            <h3>Featured Projects</h3>
+            <div class="projects-grid">
+
+                <!-- Project 1: OECD -->
+                <article class="project-card">
+                    <figure>
+                        <img src="OECD/overview_oil.png" alt="OECD Crude Oil Production Dashboard">
+                    </figure>
+                    <div class="project-meta">Time Series Analysis • Power BI • Python</div>
+                    <h3>OECD Crude Oil Production</h3>
+                    <p class="tech-stack">
+                        <mark>ARIMA</mark> <mark>Linear Regression</mark> <mark>Forecasting</mark>
+                    </p>
+                    <p>Analyzed global oil production trends (1960-2017) to forecast potential supply risks and evaluate
+                        energy security using time-series modeling.</p>
+                    <hr>
+                    <a href="OECD.html" role="button" class="outline">View Case Study</a>
+                </article>
+
+                <!-- Project 2: Walmart -->
+                <article class="project-card">
+                    <figure>
+                        <img src="Walmart/overview.png" alt="Walmart Sales Dashboard">
+                    </figure>
+                    <div class="project-meta">Predictive Modeling • Feature Engineering</div>
+                    <h3>Walmart Sales Analysis</h3>
+                    <p class="tech-stack">
+                        <mark>RandomForest</mark> <mark>Python</mark> <mark>Seaborn</mark>
+                    </p>
+                    <p>Investigated correlations between sales and external factors. Utilized Random Forest Regression
+                        to identify key drivers of revenue.</p>
+                    <hr>
+                    <a href="Walmart.html" role="button" class="outline">View Case Study</a>
+                </article>
+
+                <!-- Project 3: NASA -->
+                <article class="project-card">
+                    <figure>
+                        <img src="NASA/overview_FD001.png" alt="NASA Turbofan Engine">
+                    </figure>
+                    <div class="project-meta">Deep Learning • Predictive Maintenance</div>
+                    <h3>NASA Turbofan Prediction</h3>
+                    <p class="tech-stack">
+                        <mark>LSTM</mark> <mark>XGBoost</mark> <mark>TensorFlow</mark>
+                    </p>
+                    <p>Predictive maintenance study using LSTM networks to predict Remaining Useful Life (RUL) of
+                        engines under complex operating conditions.</p>
+                    <hr>
+                    <a href="NASA.html" role="button" class="outline">View Case Study</a>
+                </article>
+
+                <!-- Project 4: Olist -->
+                <article class="project-card">
+                    <figure>
+                        <img src="Olist/Overview.png" alt="Olist Freight Analysis">
+                    </figure>
+                    <div class="project-meta">Geospatial Analysis • SQL • Python</div>
+                    <h3>Olist Freight Efficiency</h3>
+                    <p class="tech-stack">
+                        <mark>SQL Joins</mark> <mark>Geospatial</mark> <mark>Cost Analysis</mark>
+                    </p>
+                    <p>Analyzed freight costs and delivery efficiency. Implemented zone tiering and distance
+                        calculations to uncover cost optimization opportunities.</p>
+                    <hr>
+                    <a href="Olist.html" role="button" class="outline">View Case Study</a>
+                </article>
+
+            </div>
+        </section>
+
+    </main>
+
+    <section id="contact" style="margin-top: 6rem; margin-bottom: 4rem;">
+        <div class="contact-card">
+            <h2>Contact Me</h2>
+            <div class="contact-links">
+                <a href="mailto:friendnatrapa.s@gmail.com" class="btn-contact">
+                     friendnatrapa.s@gmail.com
+                </a>
+                <div class="contact-item">
+                     092-814-2512
+                </div>
+            </div>
+
+            <footer
+                style="margin-top: 3rem; border-top: 1px solid rgba(255,255,255,0.2); padding-top: 1.5rem; color: rgba(255,255,255,0.7);">
+                <p>&copy; 2026 Natrapa Srivicha. Built with HTML5 & CSS.</p>
+            </footer>
+        </div>
+    </section>
+
+</body>
+
+</html>

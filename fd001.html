@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>NASA C-MAPSS Dashboard</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@picocss/pico@1/css/pico.min.css">
+</head>
+<body class="container">
+
+<h1>Dashboard (FD001-Single Condition)</h1>
+<p>
+Displays <strong>Key performance indicators including Actual RUL, Predicted RUL</strong>, and model performance metrics.
+</p>
+<nav class="dataset-tabs">
+    <a href="fd001.html" class="tab-link active">FD001 Dataset</a>
+    <a href="fd004.html" class="tab-link">FD004 Dataset</a>
+</nav>
+
+<section id="fd001" class="tab-section active">
+
+<img src="NASA/overview_FD001.png" alt="Dashboard FD001">
+<p class="caption">RUL Prediction Dashboard: Error Analysis & Sensor Value Correlation</p>
+<h3>Key Insights</h3>
+
+<figure>
+    <img src="NASA/error_by_number.png" alt="error_by_number">
+    <figcaption class="caption">Top 5 highest oil production</figcaption>
+</figure>
+<h2>Technical Skills</h2>
+<h3>Example Python code</h3>
+
+<p>
+This snippet demonstrates how I optimized the model performance. I used <strong>Grid Search</strong> to test various combinations of <strong>tree count (n_estimators), tree depth (max_depth)</strong>, and split criteria to identify the best configuration.
+</p>
+
+<details class="code-accordion">
+<summary class="accordion-header"><span>Grid Search</span></summary>
+<div class="code-content">
+<pre><code class="language-python">
+from sklearn.model_selection import GridSearchCV
+param_grid = {
+    "n_estimators": [50, 100, 200],      
+    "max_depth": [10, 15, 20, None],     
+    "min_samples_split": [2, 5]         
+}
+
+#make empty model
+rf = RandomForestRegressor(random_state=42)
+
+#grid search setup
+#cv(cross validation) = 3
+# n_jobs=-1:use cpu all of core
+# verbose=2: show message while processing
+grid_search = GridSearchCV(estimator=rf, param_grid=param_grid, 
+                        cv=3, n_jobs=-1, verbose=2, scoring="neg_root_mean_squared_error")
+
+print("finding for the best parameter")
+
+#fit(3x4x2 = 24 แบบ)
+grid_search.fit(X_train, y_train_clipped)
+
+print(f"Best parameter: {grid_search.best_params_}")
+print(f"Best RMSE ช่วง Train: {-grid_search.best_score_:.4f}")
+
+</code></pre>
+</div>
+</details>
+
+<p>
+Training the <strong>Random Forest</strong> model and validating the improvement gained from using Clipped RUL targets.
+</p>
+
+<details class="code-accordion">
+<summary class="accordion-header"><span>RandomForestRegressor</span></summary>
+<div class="code-content">
+<pre><code class="language-python">
+#train and test model with y_train_clipped
+rf_model = RandomForestRegressor(n_estimators=200, max_depth=15, random_state=42)
+rf_model.fit(X_train,y_train)
+rf_model_v2 = RandomForestRegressor(n_estimators=200, max_depth=15, random_state=42, n_jobs=-1)
+rf_model_v2.fit(X_train, y_train_clipped)
+
+#predict with X_test
+y_true = y_test["RUL"]
+y_pred = rf_model.predict(X_test)
+y_pred_v2 = rf_model_v2.predict(X_test)
+
+rmse = np.sqrt(mean_squared_error(y_true,y_pred))
+rmse_v2 = np.sqrt(mean_squared_error(y_true, y_pred_v2))
+r2_v2 = r2_score(y_true, y_pred_v2)
+
+print("Result after use clipped RUL")
+print(f"Old RMSE: {rmse:.2f} -> New RMSE: {rmse_v2:.2f}")
+print(f"R2 Score: {r2_v2:.2f}")
+
+</code></pre>
+</div>
+</details>
+
+</section>
+
+</body>
+</html>

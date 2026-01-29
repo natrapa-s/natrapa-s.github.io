@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>NASA C-MAPSS Dashboard</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@picocss/pico@1/css/pico.min.css">
+</head>
+<body class="container">
+
+<h1>Dashboard (FD004-Multiple Conditions)</h1>
+<p>
+Displays <strong>Key performance indicators including Actual RUL, Predicted RUL</strong>, and model performance metrics.
+</p>
+<nav class="dataset-tabs">
+    <a href="fd001.html" class="tab-link">FD001 Dataset</a>
+    <a href="fd004.html" class="tab-link active">FD004 Dataset</a>
+</nav>
+
+<section id="fd004" class="tab-section">
+       <h3>Dashboard (FD004-Multiple Conditions)</h3>
+
+
+<img src="NASA/overview_FD004.png" alt="Dashboard FD004">
+<p class="caption">Dashboard(Overview)</p>
+<img src="NASA/overview_FD004_2.png" alt="Dashboard(Selected Unit)">
+<p class="caption">Dashboard(Selected Unit)</p>
+<h3>Key Insights</h3>
+
+<figure>
+    <img src="NASA/deep_learning_edited.png" alt="Deep Learning:Error Analysis & Trainig Loss">
+    <figcaption class="caption">Deep Learning:Error Analysis & Trainig Loss</figcaption>
+</figure>
+<h2>Technical Skills</h2>
+<h3>Example Python code</h3>
+
+<p>
+I implemented <strong>GridSearchCV</strong> to fine-tune the Random Forest Regressor. The process involved iterating through parameters like <strong>tree count (n_estimators), tree depth (max_depth)</strong>, and split criteria to prevent overfitting and improve generalization.</p>
+
+<details class="code-accordion">
+<summary class="accordion-header"><span>Grid Search</span></summary>
+<div class="code-content">
+<pre><code class="language-python">
+from sklearn.model_selection import GridSearchCV
+param_grid = {
+    "n_estimators": [50, 100, 200],      
+    "max_depth": [10, 15, 20, None],     
+    "min_samples_split": [2, 5]         
+}
+
+#make empty model
+rf = RandomForestRegressor(random_state=42)
+
+#grid search setup
+#cv(cross validation) = 3
+# n_jobs=-1:use cpu all of core
+# verbose=2: show message while processing
+grid_search = GridSearchCV(estimator=rf, param_grid=param_grid, 
+                        cv=3, n_jobs=-1, verbose=2, scoring="neg_root_mean_squared_error")
+
+print("finding for the best parameter")
+
+#fit(3x4x2 = 24 แบบ)
+grid_search.fit(X_train, y_train_clipped)
+
+print(f"Best parameter: {grid_search.best_params_}")
+print(f"Best RMSE ช่วง Train: {-grid_search.best_score_:.4f}")
+
+</code></pre>
+</div>
+</details>
+
+<p>
+Upgraded the model to <strong>XGBoost</strong> and engineered <strong>Temporal Features (Rolling Statistics)</strong> to better capture complex degradation patterns, resulting in improved prediction accuracy for multi-condition scenarios.</p>
+
+<details class="code-accordion">
+<summary class="accordion-header"><span>XGBRegressor</span></summary>
+<div class="code-content">
+<pre><code class="language-python">
+from xgboost import XGBRegressor
+from scipy.stats import linregress
+train_base = train_norm.copy()
+test_base = test_norm.copy()
+def get_slope(series):
+    #calculate slope in each window
+    y = series.values
+    x = np.arange(len(y))
+    # slope=(Covariance / Variance)
+    slope = np.polyfit(x, y, 1)[0]
+    return slope
+
+def add_advanced_features_xgb(df, window_size=5):
+    df_copy = df.copy()
+    df_copy = df_copy.sort_values(["unit_number", "time_cycles"])
+    cols = [c for c in sensor_names if c in df_copy.columns]
+
+    #Rolling Mean
+    rolling_mean = df_copy.groupby("unit_number")[cols].rolling(window=window_size).mean().reset_index(drop=True)
+    rolling_mean.columns = [f"{c}_mean" for c in cols]
+
+    #Rolling Diff (Trend)
+    rolling_diff = df_copy.groupby("unit_number")[cols].diff(periods=window_size).fillna(0).reset_index(drop=True)
+    rolling_diff.columns = [f"{c}_trend" for c in cols]
+
+    #merge
+    df_out = pd.concat([df_copy, rolling_mean, rolling_diff], axis=1)
+    df_out = df_out.fillna(0)
+    return df_out
+
+#training for xgboost
+train_xgb = add_advanced_features_xgb(train_base, window_size=5) #ใช้ Window=5 เท่ากันเพื่อเปรียบเทียบ
+test_xgb = add_advanced_features_xgb(test_base, window_size=5)
+
+#clean duplicate
+train_xgb = train_xgb.loc[:, ~train_xgb.columns.duplicated()]
+test_xgb = test_xgb.loc[:, ~test_xgb.columns.duplicated()]
+
+# Prepare Data
+X_train_xgb = train_xgb.drop(feature_to_drop + ["RUL"], axis=1)
+y_train_xgb = train_xgb["RUL"]
+
+# Train XGB
+xgb_model = XGBRegressor(
+    n_estimators=5000,      
+    learning_rate=0.005,    
+    max_depth=6,            
+    min_child_weight=2,     
+    gamma=0.05,             
+    subsample=0.5,          
+    colsample_bytree=0.5,   
+    reg_alpha=0.1,          
+    reg_lambda=1.0,         
+    n_jobs=-1,
+    random_state=42,
+    objective="reg:squarederror"
+)
+
+xgb_model.fit(X_train_xgb, y_train_xgb)
+
+#evaluate XGB
+test_last_xgb = test_xgb.merge(last_cycle_test, on=["unit_number"], how="inner")
+test_last_xgb = test_last_xgb[test_last_xgb["time_cycles"] == test_last_xgb["last_cycle"]]
+
+X_test_xgb = test_last_xgb.drop(feature_to_drop + ["last_cycle"], axis=1)
+X_test_xgb = X_test_xgb[X_train_xgb.columns]
+
+y_pred_xgb = xgb_model.predict(X_test_xgb)
+rmse_xgb = np.sqrt(mean_squared_error(y_test["RUL"], y_pred_xgb))
+r2_xgb = r2_score(y_test["RUL"], y_pred_xgb)
+
+print(f"XGBoost -> RMSE: {rmse_xgb:.2f}, R2: {r2_xgb:.2f}")
+
+</code></pre>
+</div>
+</details>
+<p><strong>For the FD004 time-series dataset</strong>, I evaluated classical Machine Learning models as baselines. Since equipment degradation depends on temporal patterns across operating cycles, I additionally experimented with an <strong>LSTM</strong> model to capture sequential dependencies that static models may miss. While the LSTM <strong>showed only marginal improvement</strong>, this experiment helped assess the trade-offs between model performance, interpretability, and deployment complexity.</p>
+<details class="code-accordion">
+<summary class="accordion-header"><span>LSTM</span></summary>
+<div class="code-content">
+<pre><code class="language-python">
+from sklearn.model_selection import GridSearchCV
+    param_grid = {
+            "n_estimators": [50, 100, 200],      
+            "max_depth": [10, 15, 20, None],     
+            "min_samples_split": [2, 5]         
+        }
+
+        #make empty model
+        rf = RandomForestRegressor(random_state=42)
+
+        #grid search setup
+        #cv(cross validation) = 3
+        # n_jobs=-1:use cpu all of core
+        # verbose=2: show message while processing
+        grid_search = GridSearchCV(estimator=rf, param_grid=param_grid, 
+                                cv=3, n_jobs=-1, verbose=2, scoring="neg_root_mean_squared_error")
+
+        print("finding for the best parameter")
+
+        #fit(3x4x2 = 24 แบบ)
+        grid_search.fit(X_train, y_train_clipped)
+
+        print(f"Best parameter: {grid_search.best_params_}")
+        print(f"Best RMSE ช่วง Train: {-grid_search.best_score_:.4f}")
+        #reshape data for LSTM
+        #3D:[จำนวนตัวอย่าง, ระยะเวลาย้อนหลัง, จำนวนฟีเจอร์]
+        window_size = 30#look back for 30 cycles
+        def gen_sequence(id_df, seq_length, seq_cols):
+            data_matrix = id_df[seq_cols].values
+            num_elements = data_matrix.shape[0]
+            for start, stop in zip(range(0, num_elements-seq_length), range(seq_length, num_elements)):
+                yield data_matrix[start:stop, :]
+
+        def gen_labels(id_df, seq_length, label):
+            data_matrix = id_df[label].values
+            num_elements = data_matrix.shape[0]
+            return data_matrix[seq_length:num_elements, :]
+        #prepare X_train,y_train
+        seq_gen = (list(gen_sequence(train_lstm[train_lstm["unit_number"]==id],window_size,features))
+                for id in train_lstm["unit_number"].unique())
+        X_train_lstm = np.concatenate(list(seq_gen)).astype(np.float32)
+
+        label_gen = (gen_labels(train_lstm[train_lstm["unit_number"]==id],window_size,["RUL"])
+                    for id in train_lstm["unit_number"].unique())
+        y_train_lstm = np.concatenate(list(label_gen)).astype(np.float32)
+        print(f"X_train shape: {X_train_lstm.shape}")
+        print(f"y_train shape: {y_train_lstm.shape}")
+        #build lstm model
+        model = Sequential()
+        #layer 1:lSTM
+        model.add(LSTM(128, input_shape=(window_size, len(features)), return_sequences=True))
+        model.add(Dropout(0.2)) # กัน Overfitting
+
+        #layer 2:lSTM
+        model.add(LSTM(64, return_sequences=False))
+        model.add(Dropout(0.2))
+
+        #layer 3:output
+        model.add(Dense(32, activation="relu"))
+        model.add(Dense(1)) #output=RUL
+        model.compile(loss="mean_squared_error", optimizer="adam")
+        #train
+        history = model.fit(X_train_lstm, y_train_lstm, epochs=30, batch_size=200, validation_split=0.05, verbose=1)
+        #evaluation
+        print("evaluating on test set")
+        X_test_lstm = []
+        y_true_lstm = []
+        for i in test_lstm["unit_number"].unique():
+            tmp_test = test_lstm[test_lstm["unit_number"]==i]
+            if len(tmp_test) >= window_size:
+                last_seq = tmp_test[features].values[-window_size:]
+                X_test_lstm.append(last_seq)
+                y_true_lstm.append(y_test_lstm.iloc[i-1]["RUL"])
+
+        X_test_lstm = np.array(X_test_lstm)
+        y_true_lstm = np.array(y_true_lstm)
+        y_pred_lstm = model.predict(X_test_lstm)
+        rmse_lsmt = np.sqrt(mean_squared_error(y_true_lstm, y_pred_lstm))
+        r_lsmt = r2_score(y_true_lstm, y_pred_lstm)
+        print(f"Deep Learning Result (FD004)")
+        print(f"RMSE: {rmse_lsmt:.2f} cycles")
+        print(f"R2 Score: {r_lsmt:.2f}")
+
+        plt.plot(y_true_lstm, label="Actual")
+        plt.plot(y_pred_lstm, label="Predicted")
+        plt.legend()
+        plt.show()  
+        
+
+</code></pre>
+</div>
+</details>
+</section>
+</body>
+</html>
